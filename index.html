@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Das große Weihnachtsrätsel</title>
+<meta name="claude:search" content="Eine festliche Seite zu einem ausgedruckten Weihnachtsrätsel. Man gibt den Geheimcode ein, der sich aus allen gelösten Rätseln ergibt, und bei richtigem Code erscheint eine Schnee- und Sternen-Animation mit Weihnachtsgruß. Darunter gibt es zu jedem Rätsel stufenweise Tipps. Ähnlich wie ein Escape-Room-Code-Schloss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a1f;--deep:#0a1f16;--ink:#fbf4e6;--soft:#cfe0d3;--gold:#f2c14e;--red:#c8323b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;min-height:88vh;display:grid;place-items:center;padding:48px 18px;background:radial-gradient(120% 80% at 50% 0%,#1d4a36 0%,var(--bg) 55%,var(--deep) 100%);overflow:hidden;text-align:center}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;max-width:560px;width:100%}
+.star{width:96px;height:96px;margin:0 auto 14px;display:block;filter:drop-shadow(0 0 18px #f2c14e88)}
+.top h1{font-size:clamp(34px,7vw,52px);font-weight:800}
+.top p{color:var(--soft);margin:12px auto 26px;max-width:42ch}
+form{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#code{flex:1 1 260px;max-width:340px;height:58px;border-radius:14px;border:2px solid #f2c14e99;background:#0a1f16cc;color:var(--ink);text-align:center;font-size:24px;letter-spacing:.18em;text-transform:uppercase}
+.go{height:58px;padding:0 26px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.go:hover{background:#dc3f48}
+#msg{min-height:28px;margin-top:14px;color:#ffb4b4;font-weight:700}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.hint-link{display:inline-block;margin-top:20px;color:var(--gold)}
+</style>
+<section class="top">
+<canvas id="snow"></canvas>
+<div class="card">
+<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path fill="#f2c14e" d="M50 4l12.6 28.4 30.9 3.1-23.2 20.6 6.7 30.4L50 70.8 23 86.5l6.7-30.4L6.5 35.5l30.9-3.1z"/></svg>
+<h1>Das große Weihnachtsrätsel</h1>
+<p>Hast du alle sieben Rätsel gelöst? Dann gib hier deinen Geheimcode ein: erst die sechs Buchstaben, dann die drei Zahlen.</p>
+<form id="f">
+<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Geheimcode" aria-label="Geheimcode">
+<button class="go" type="submit">Prüfen</button>
+</form>
+<div id="msg" role="status"></div>
+<a class="hint-link" href="#tipps">Ich komme nicht weiter: zu den Tipps</a>
+</div>
+</section>
+
+<style>
+.win{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:#07170fee;text-align:center}
+.win.on{display:grid;animation:fade .8s}
+@keyframes fade{from{opacity:0}}
+#fire{position:absolute;inset:0;width:100%;height:100%}
+.win .box{position:relative;max-width:520px}
+.win h2{font-size:clamp(40px,9vw,64px);color:var(--gold);animation:pop 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.win p{font-size:20px;margin:16px 0}
+.tree{width:120px;margin:0 auto 10px;display:block;animation:pop 1.2s}
+.again{margin-top:10px;background:none;border:2px solid var(--gold);color:var(--gold);border-radius:12px;padding:10px 22px;cursor:pointer}
+</style>
+<div class="win" id="win" role="dialog" aria-label="Geschafft">
+<canvas id="fire"></canvas>
+<div class="box">
+<svg class="tree" viewBox="0 0 100 120" aria-hidden="true"><path fill="#f2c14e" d="M50 0l4 9 10 1-7.5 6.5 2.3 9.7L50 21l-8.8 5.2 2.3-9.7L36 10l10-1z"/><path fill="#2f8a57" d="M50 22L20 62h14L12 92h22L6 112h88L66 92h22L66 62h14z"/><rect x="44" y="110" width="12" height="10" fill="#7a4a2a"/><circle cx="40" cy="58" r="4" fill="#c8323b"/><circle cx="60" cy="80" r="4" fill="#f2c14e"/><circle cx="36" cy="96" r="4" fill="#f2c14e"/><circle cx="66" cy="104" r="4" fill="#c8323b"/><circle cx="52" cy="44" r="3.5" fill="#fbf4e6"/></svg>
+<h2>Geschafft!</h2>
+<p>Du hast alle Rätsel gelöst und das Weihnachtsgeheimnis geknackt. Ganz große Klasse!</p>
+<p><b>Frohe Weihnachten, liebe Oma!<br>Dein Fabian</b></p>
+<button class="again" id="close">Schließen</button>
+</div>
+</div>
+
+<style>
+.tips{background:#fbf4e6;color:#1d2a22;padding:56px 18px 70px}
+.tips .in{max-width:760px;margin:0 auto}
+.tips h2{font-size:clamp(30px,5vw,42px);color:#123d2a}
+.tips .lead{margin:10px 0 26px;color:#44564b}
+.r{background:#fff;border:2px solid #e6dcc6;border-radius:16px;padding:18px 18px 14px;margin-bottom:14px}
+.r h3{font-size:21px;color:#123d2a;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.r h3 span{font:italic 400 15px Fraunces,Georgia,serif;color:#8a6d22}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #123d2a;background:#fff;color:#123d2a;font-weight:700;cursor:pointer}
+.btns button.sol{border-color:var(--red);color:var(--red)}
+.btns button[disabled]{opacity:.45;cursor:default}
+.out p{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:#eef5ef}
+.out p.s{background:#fdeceb}
+.ask{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff6dd}
+.ask.on{display:block}
+.ask button{margin:8px 8px 0 0;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.ask button+button{background:#ddd;color:#222}
+</style>
+<section class="tips" id="tipps">
+<div class="in">
+<h2>Tipps, wenn es hakt</h2>
+<p class="lead">Erst Tipp 1, dann Tipp 2. Die Lösung nur, wenn gar nichts mehr geht. Sie verrät dir das Ergebnis dieses einen Rätsels.</p>
+<div id="list"></div>
+</div>
+</section>
+
+<script>
+{
+const R=[
+['Rätsel 1: Weihnachtslieder','zum Aufwärmen',['Alle vier Lieder sind sehr alt. Sing sie einfach leise vor dich hin, dann kommt das fehlende Wort von allein.','Die Wörter sind: Blätter, Schnee, Nacht und kommet. Welches davon hat die wenigsten Buchstaben?'],'Das kürzeste Wort ist „Nacht“ mit 5 Buchstaben. Zahl 5 = Buchstabe E.'],
+['Rätsel 2: Sterne, Kerzen, Glocken','leicht',['Fang mit der ersten Zeile an: Drei gleiche Sterne ergeben 15. Wie viel ist dann ein Stern?','Stern = 5, Kerze = 4, Glocke = 3. Achtung bei der letzten Zeile: Punkt vor Strich! Erst malnehmen, dann plus und minus.'],'4 + 4 × 3 − 4 = 4 + 12 − 4 = 12. Zahl 12 = Buchstabe L.'],
+['Rätsel 3: Die geheimnisvolle Zahlenreihe','mittel',['Schau dir an, wie jede Zahl entsteht. Sie hat etwas mit den Zahlen davor zu tun.','Jede Zahl ist die Summe der zwei Zahlen davor: 1 + 1 = 2, 1 + 2 = 3, 2 + 3 = 5 …'],'5 + 8 = 13. Zahl 13 = Buchstabe M.'],
+['Rätsel 4: Das Weihnachts-Quiz','mittel',['Alle Antworten sind Zahlen. Der Dezember-Kalender hilft bei zwei Fragen.','Heiligabend = 24, Nikolaus = 6, Adventskerzen = 4, Heilige Drei Könige = 3. Jetzt rechne genau in der Reihenfolge der Aufgabe.'],'24 − 6 + 4 − 3 = 19. Zahl 19 = Buchstabe S.'],
+['Rätsel 5: Die Geheimschrift','schwer',['Jeder Buchstabe ist im Alphabet um gleich viele Stellen nach hinten gerutscht. Der Hinweis mit den Königen verrät, um wie viele.','Es sind 3 Stellen. Geh also bei jedem Buchstaben 3 Stellen zurück: G wird zu D, L wird zu I, H wird zu E. Das erste Wort heißt „DIE“.'],'Der Satz heißt „DIE GESUCHTE ZAHL IST NEUN“. Zahl 9 = Buchstabe I.'],
+['Rätsel 6: Die Wichtel-Werkstatt','schwer',['Am leichtesten ist es, mit Carl anzufangen. Wenn du weißt, wie viele Carl packt, kannst du alle anderen ausrechnen.','Probier einfach aus: Wenn Carl 5 packt, dann Anton 10, Berta 16, Doris 12, zusammen 43. Das ist zu wenig. Versuch eine etwas größere Zahl für Carl.'],'Carl 7, Anton 14, Berta 20, Doris 18, zusammen 59. Berta packt 20. Zahl 20 = Buchstabe T.'],
+['Rätsel 7: Das Sternen-Sudoku','sehr schwer',['In jeder Zeile, jeder Spalte und jedem dick umrandeten Kasten steht jede Zahl von 1 bis 6 genau einmal. Such ein Feld, in das nur noch eine einzige Zahl passt.','Fang oben links an: In der zweiten Zeile ganz vorne steht eine 4, in der ersten Spalte unten 2 und 1. Im Kasten oben links fehlen noch 1, 2, 3, 5. Schau, welche Zahlen in den Spalten schon vorkommen.'],'Die drei Sternfelder sind: Stern 1 = 5, Stern 2 = 1, Stern 3 = 4. Die Zahl ist also 514.']
+];
+const e=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const list=document.getElementById('list');
+list.innerHTML=R.map((r,i)=>`<div class="r"><h3>${e(r[0])}<span>${r[1]}</span></h3><div class="btns"><button data-i="${i}" data-k="0">Tipp 1</button><button data-i="${i}" data-k="1" disabled>Tipp 2</button><button class="sol" data-i="${i}" data-k="2" disabled>Lösung</button></div><div class="ask" id="a${i}">Wirklich die Lösung zeigen? Dann ist dieses Rätsel verraten.<br><button data-y="${i}">Ja, zeigen</button><button data-n="${i}">Nein, ich probiere weiter</button></div><div class="out" id="o${i}"></div></div>`).join('');
+list.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.y!=null){const i=+b.dataset.y;document.getElementById('a'+i).classList.remove('on');show(i,2);return}
+ if(b.dataset.n!=null){document.getElementById('a'+b.dataset.n).classList.remove('on');return}
+ const i=+b.dataset.i,k=+b.dataset.k;
+ if(k==2){document.getElementById('a'+i).classList.add('on');return}
+ show(i,k);
+});
+function show(i,k){
+ const o=document.getElementById('o'+i),bs=o.parentNode.querySelectorAll('.btns button');
+ const p=document.createElement('p');p.textContent=k==2?R[i][3]:R[i][2][k];if(k==2)p.className='s';o.appendChild(p);
+ bs[k].disabled=true;if(bs[k+1])bs[k+1].disabled=false;
+}
+const H='b14d8429e1680a9137a7af1cd08aae9d1180b3e9577bf8fb9d4f37f105cc6e96';
+const f=document.getElementById('f'),inp=document.getElementById('code'),msg=document.getElementById('msg'),win=document.getElementById('win');
+async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+f.addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!v){msg.textContent='Bitte erst den Code eingeben.';return}
+ let h='';try{h=await sha(v)}catch(_){}
+ if(h===H){msg.textContent='';win.classList.add('on');fireworks()}
+ else{msg.textContent=v.length<9?'Der Code hat 9 Zeichen: 6 Buchstaben und 3 Zahlen.':'Leider noch nicht richtig. Prüf noch mal deine Rätsel!';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+});
+document.getElementById('close').addEventListener('click',()=>win.classList.remove('on'));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sc=document.getElementById('snow'),sx=sc.getContext('2d');let fl=[];
+function size(c){const r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio}
+const ro=new ResizeObserver(()=>size(sc));ro.observe(sc);
+for(let i=0;i<90;i++)fl.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0006+Math.random()*.0012,w:Math.random()*6});
+function snow(){const W=sc.width,Hh=sc.height;sx.clearRect(0,0,W,Hh);sx.fillStyle='#ffffffcc';
+ for(const p of fl){p.y+=p.s;p.w+=.01;if(p.y>1)p.y=-.02;sx.beginPath();sx.arc((p.x+Math.sin(p.w)*.01)*W,p.y*Hh,p.r*devicePixelRatio,0,7);sx.fill()}
+ if(!still)requestAnimationFrame(snow)}
+snow();
+const fc=document.getElementById('fire'),fx=fc.getContext('2d');let parts=[],run=false;
+const cols=['#f2c14e','#c8323b','#fbf4e6','#5fc48a','#ffd98a'];
+function burst(){const W=fc.width,Hh=fc.height,x=W*(.15+Math.random()*.7),y=Hh*(.15+Math.random()*.35),c=cols[Math.random()*5|0];
+ for(let i=0;i<70;i++){const a=Math.random()*6.28,v=(1.5+Math.random()*4)*devicePixelRatio;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
+function fireworks(){size(fc);if(still){burst();draw();return}if(run)return;run=true;let t=0;
+ (function loop(){if(t%28==0&&t<420)burst();t++;draw();if(parts.length||t<420)requestAnimationFrame(loop);else run=false})()}
+function draw(){fx.fillStyle='#07170f40';fx.fillRect(0,0,fc.width,fc.height);
+ parts=parts.filter(p=>(p.l-=.012)>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*devicePixelRatio;p.vx*=.985;fx.globalAlpha=p.l;fx.fillStyle=p.c;fx.beginPath();fx.arc(p.x,p.y,2.2*devicePixelRatio,0,7);fx.fill()}fx.globalAlpha=1}
+}
+</script>
+</body>
+</html>
